@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tributação Locação de Imóveis - Holding Patrimonial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.95;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f8fafc;
+            border-bottom: 2px solid #e2e8f0;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+        
+        .tab-button {
+            padding: 15px 25px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 14px;
+            font-weight: 600;
+            color: #64748b;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+        
+        .tab-button.active {
+            color: #1e3a8a;
+            border-bottom-color: #1e3a8a;
+            background: white;
+        }
+        
+        .tab-button:hover {
+            color: #1e3a8a;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e3a8a;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        thead {
+            background: #1e3a8a;
+            color: white;
+        }
+        
+        th {
+            padding: 12px 15px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        th.sortable::after {
+            content: " ↕";
+            opacity: 0.5;
+            margin-left: 5px;
+        }
+        
+        th.sort-asc::after {
+            content: " ↑";
+            opacity: 1;
+            margin-left: 5px;
+        }
+        
+        th.sort-desc::after {
+            content: " ↓";
+            opacity: 1;
+            margin-left: 5px;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+        
+        tbody tr:hover {
+            background: #f1f5f9;
+        }
+        
+        tbody tr:last-child td {
+            border-bottom: 2px solid #1e40af;
+        }
+        
+        .total-row {
+            background: #e0e7ff;
+            font-weight: 700;
+            color: #1e3a8a;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: "Segoe UI", sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #1e40af;
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+        }
+        
+        select {
+            cursor: pointer;
+        }
+        
+        .currency {
+            text-align: right;
+            font-family: "Courier New", monospace;
+        }
+        
+        .percentage {
+            text-align: center;
+        }
+        
+        .info-box {
+            background: #dbeafe;
+            border-left: 4px solid #0284c7;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #0c4a6e;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #1e40af;
+            margin-bottom: 15px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #475569;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 6px;
+            letter-spacing: 0.3px;
+        }
+        
+        .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e3a8a;
+            font-family: "Courier New", monospace;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 10px 20px;
+            background: #1e3a8a;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 13px;
+        }
+        
+        button:hover {
+            background: #1e40af;
+            box-shadow: 0 4px 12px rgba(30, 64, 175, 0.3);
+        }
+        
+        button.danger {
+            background: #dc2626;
+        }
+        
+        button.danger:hover {
+            background: #b91c1c;
+        }
+        
+        .footer {
+            background: #f8fafc;
+            padding: 20px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 11px;
+            color: #64748b;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Cálculo de Tributação - Locação de Imóveis</h1>
+            <p>Holding Patrimonial | Lucro Presumido | Laranja da Terra/ES</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab-button active" onclick="abrirAba(event, 'imoveis')">Imóveis</button>
+            <button class="tab-button" onclick="abrirAba(event, 'tributos')">Tributos</button>
+            <button class="tab-button" onclick="abrirAba(event, 'calculos')">Cálculos</button>
+        </div>
+        
+        <div class="content">
+            <div id="imoveis" class="tab-content active">
+                <div class="section-title">1. Carteira de Imóveis</div>
+                
+                <div class="info-box">
+                    <strong>ℹ️ Instruções:</strong> Preencha o aluguel mensal de cada imóvel. Os tributos serão calculados automaticamente. Use os botões ↑/↓ nos títulos para ordenar por Tipo, Valor ou Líquido.
+                </div>
+                
+                <div class="button-group">
+                    <button onclick="salvarDados()">💾 Salvar Dados</button>
+                    <button onclick="exportarExcel()">📥 Exportar para Excel</button>
+                    <button onclick="limparDados()">🗑️ Limpar Tudo</button>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nº</th>
+                                <th>Descrição do Imóvel</th>
+                                <th class="sortable" onclick="ordenarTabela(this, 3)">Tipo (Classificar)</th>
+                                <th class="sortable" onclick="ordenarTabela(this, 4)">Valor Mensal (R$) (Classificar)</th>
+                                <th>IBS/CBS (R$)</th>
+                                <th>IRPJ (R$)</th>
+                                <th>IRPJ Adic. (R$)</th>
+                                <th>CSLL (R$)</th>
+                                <th class="sortable" onclick="ordenarTabela(this, 'liquido')">LÍQUIDO (R$) (Classificar)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaImoveis">
+                        </tbody>
+                        <tr class="total-row">
+                            <td colspan="3"><strong>TOTAL</strong></td>
+                            <td class="currency"><strong id="totalValor">0,00</strong></td>
+                            <td class="currency"><strong id="totalIBS">0,00</strong></td>
+                            <td class="currency"><strong id="totalIRPJ">0,00</strong></td>
+                            <td class="currency"><strong id="totalIRPJAd">0,00</strong></td>
+                            <td class="currency"><strong id="totalCSLL">0,00</strong></td>
+                            <td class="currency"><strong id="totalLiquido">0,00</strong></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <div id="tributos" class="tab-content">
+                <div class="section-title">2. Parâmetros Tributários</div>
+                
+                <div class="stat-box">
+                    <div class="stat-label">Receita Bruta Mensal</div>
+                    <div class="stat-value currency" id="receitaBrutaMensal">R$ 0,00</div>
+                </div>
+                
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>TRIBUTO</th>
+                                <th class="percentage">% BASE PRESUNÇÃO</th>
+                                <th class="currency">BASE CÁLCULO (R$)</th>
+                                <th class="percentage">ALÍQUOTA</th>
+                                <th class="currency">VALOR DEVIDO (R$)</th>
+                                <th class="percentage">ALÍQUOTA EFETIVA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>IRPJ</td>
+                                <td class="percentage">32%</td>
+                                <td class="currency" id="baseIRPJ">0,00</td>
+                                <td class="percentage">15%</td>
+                                <td class="currency" id="valorIRPJ">0,00</td>
+                                <td class="percentage" id="efetIRPJ">0,00%</td>
+                            </tr>
+                            <tr>
+                                <td>IRPJ Adicional</td>
+                                <td class="percentage">32%</td>
+                                <td class="currency" id="baseIRPJAd">0,00</td>
+                                <td class="percentage">10%</td>
+                                <td class="currency" id="valorIRPJAd">0,00</td>
+                                <td class="percentage" id="efetIRPJAd">0,00%</td>
+                            </tr>
+                            <tr>
+                                <td>CSLL</td>
+                                <td class="percentage">32%</td>
+                                <td class="currency" id="baseCSLL">0,00</td>
+                                <td class="percentage">9%</td>
+                                <td class="currency" id="valorCSLL">0,00</td>
+                                <td class="percentage" id="efetCSLL">0,00%</td>
+                            </tr>
+                            <tr>
+                                <td>IBS/CBS</td>
+                                <td class="percentage">—</td>
+                                <td class="currency" id="baseIBSCBS">0,00</td>
+                                <td class="percentage">—</td>
+                                <td class="currency" id="valorIBSCBS">0,00</td>
+                                <td class="percentage">—</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td><strong>TOTAL</strong></td>
+                                <td colspan="3"></td>
+                                <td class="currency"><strong id="totalTributo">0,00</strong></td>
+                                <td class="percentage"><strong id="efetTotal">0,00%</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div id="calculos" class="tab-content">
+                <div class="section-title">3. Resumo Executivo</div>
+                
+                <div class="stat-box">
+                    <div class="stat-label">Receita Bruta Anual</div>
+                    <div class="stat-value currency" id="receitaBrutaAnual">R$ 0,00</div>
+                </div>
+                
+                <div class="stat-box">
+                    <div class="stat-label">Total Tributos Anuais</div>
+                    <div class="stat-value currency" id="totalTributosAnual">R$ 0,00</div>
+                </div>
+                
+                <div class="stat-box">
+                    <div class="stat-label">Valor Líquido Anual (após tributos)</div>
+                    <div class="stat-value currency" id="valorLiquidoAnual">R$ 0,00</div>
+                </div>
+                
+                <div class="stat-box">
+                    <div class="stat-label">Carga Tributária Efetiva</div>
+                    <div class="stat-value" id="cargaTributaria">0,00%</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Esta ferramenta calcula tributos federais vigentes em dezembro de 2025. Dados salvos automaticamente no navegador. © 2025</p>
+        </div>
+    </div>
+    
+    <script>
+        let imoveis = [];
+        let sortConfig = { coluna: null, asc: true };
+        
+        function formatarMoeda(valor) {
+            return new Intl.NumberFormat("pt-BR", {
+                style: "currency",
+                currency: "BRL"
+            }).format(valor || 0);
+        }
+        
+        function formatarPercentual(valor) {
+            return ((valor || 0) * 100).toFixed(2) + "%";
+        }
+        
+        function inicializarTabela() {
+            const tbody = document.getElementById("tabelaImoveis");
+            
+            // Tenta carregar dados salvos
+            if (!carregarDados()) {
+                // Se não houver dados salvos, cria novo array vazio
+                imoveis = [];
+                for (let i = 1; i <= 20; i++) {
+                    imoveis.push({
+                        numero: i,
+                        descricao: "",
+                        tipo: "Residencial",
+                        valor: 0,
+                        ibscbs: 0,
+                        irpj: 0,
+                        irpjAd: 0,
+                        csll: 0
+                    });
+                }
+            }
+            
+            renderizarTabela();
+        }
+        
+        function renderizarTabela() {
+            const tbody = document.getElementById("tabelaImoveis");
+            tbody.innerHTML = "";
+            
+            imoveis.forEach((imovel, idx) => {
+                const row = document.createElement("tr");
+                const liquido = imovel.valor - (imovel.ibscbs + imovel.irpj + imovel.irpjAd + imovel.csll);
+                
+                row.innerHTML = `
+                    <td>${imovel.numero}</td>
+                    <td><input type="text" value="${imovel.descricao}" onchange="atualizarImovel(${idx}, 'descricao', this.value)"></td>
+                    <td>
+                        <select onchange="atualizarImovel(${idx}, 'tipo', this.value)">
+                            <option value="Residencial" ${imovel.tipo === "Residencial" ? "selected" : ""}>Residencial</option>
+                            <option value="Comercial" ${imovel.tipo === "Comercial" ? "selected" : ""}>Comercial</option>
+                        </select>
+                    </td>
+                    <td><input type="number" value="${imovel.valor}" onchange="atualizarImovel(${idx}, 'valor', parseFloat(this.value) || 0)" step="100"></td>
+                    <td><input type="number" value="${imovel.ibscbs}" onchange="atualizarImovel(${idx}, 'ibscbs', parseFloat(this.value) || 0)" step="0.01"></td>
+                    <td class="currency">${formatarMoeda(imovel.irpj)}</td>
+                    <td class="currency">${formatarMoeda(imovel.irpjAd)}</td>
+                    <td class="currency">${formatarMoeda(imovel.csll)}</td>
+                    <td class="currency">${formatarMoeda(liquido)}</td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            atualizarDisplay();
+        }
+        
+        function atualizarImovel(idx, campo, valor) {
+            imoveis[idx][campo] = valor;
+            calcular();
+            atualizarDisplay();
+            salvarDadosAutomatico();
+            renderizarTabela();
+        }
+        
+        function salvarDados() {
+            const dados = JSON.stringify(imoveis);
+            localStorage.setItem('tributacao_imoveis', dados);
+            alert('✅ Dados salvos com sucesso!');
+        }
+        
+        function carregarDados() {
+            const dados = localStorage.getItem('tributacao_imoveis');
+            if (dados) {
+                try {
+                    imoveis = JSON.parse(dados);
+                    return true;
+                } catch (e) {
+                    console.error('Erro ao carregar dados:', e);
+                    return false;
+                }
+            }
+            return false;
+        }
+        
+        function salvarDadosAutomatico() {
+            const dados = JSON.stringify(imoveis);
+            localStorage.setItem('tributacao_imoveis', dados);
+        }
+        
+        function limparDados() {
+            if (confirm('⚠️ Tem certeza que deseja limpar todos os dados? Esta ação não pode ser desfeita.')) {
+                imoveis.forEach(imovel => {
+                    imovel.descricao = '';
+                    imovel.tipo = 'Residencial';
+                    imovel.valor = 0;
+                    imovel.ibscbs = 0;
+                    imovel.irpj = 0;
+                    imovel.irpjAd = 0;
+                    imovel.csll = 0;
+                });
+                localStorage.removeItem('tributacao_imoveis');
+                calcular();
+                atualizarDisplay();
+                renderizarTabela();
+                alert('✅ Dados foram limpos!');
+            }
+        }
+        
+        function exportarExcel() {
+            let csv = 'Nº,Descrição,Tipo,Valor Mensal,IBS/CBS,IRPJ,IRPJ Adic,CSLL,Líquido\n';
+            
+            imoveis.forEach(im => {
+                const liquido = im.valor - (im.ibscbs + im.irpj + im.irpjAd + im.csll);
+                csv += `${im.numero},"${im.descricao}","${im.tipo}",${im.valor.toFixed(2)},${im.ibscbs.toFixed(2)},${im.irpj.toFixed(2)},${im.irpjAd.toFixed(2)},${im.csll.toFixed(2)},${liquido.toFixed(2)}\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'Tributacao_Imoveis_' + new Date().toISOString().split('T')[0] + '.csv';
+            link.click();
+        }
+        
+        function calcular() {
+            const receitaMensal = imoveis.reduce((sum, im) => sum + (im.valor || 0), 0);
+            const presuncaoIRPJ = receitaMensal * 0.32;
+            const baseIRPJAd = Math.max(0, presuncaoIRPJ - 20000);
+            
+            const valorIRPJ = presuncaoIRPJ * 0.15;
+            const valorIRPJAd = baseIRPJAd * 0.10;
+            const valorCSLL = presuncaoIRPJ * 0.09;
+            
+            imoveis.forEach(imovel => {
+                const proporcao = receitaMensal > 0 ? imovel.valor / receitaMensal : 0;
+                imovel.irpj = valorIRPJ * proporcao;
+                imovel.irpjAd = valorIRPJAd * proporcao;
+                imovel.csll = valorCSLL * proporcao;
+            });
+        }
+        
+        function atualizarDisplay() {
+            const receitaMensal = imoveis.reduce((sum, im) => sum + (im.valor || 0), 0);
+            const totalIBS = imoveis.reduce((sum, im) => sum + (im.ibscbs || 0), 0);
+            
+            const presuncaoIRPJ = receitaMensal * 0.32;
+            const baseIRPJAd = Math.max(0, presuncaoIRPJ - 20000);
+            
+            const valorIRPJ = presuncaoIRPJ * 0.15;
+            const valorIRPJAd = baseIRPJAd * 0.10;
+            const valorCSLL = presuncaoIRPJ * 0.09;
+            
+            const totalTributosComIBS = valorIRPJ + valorIRPJAd + valorCSLL + totalIBS;
+            const aliquotaEfetiva = receitaMensal > 0 ? totalTributosComIBS / receitaMensal : 0;
+            
+            document.getElementById("receitaBrutaMensal").textContent = formatarMoeda(receitaMensal);
+            document.getElementById("baseIRPJ").textContent = formatarMoeda(presuncaoIRPJ);
+            document.getElementById("valorIRPJ").textContent = formatarMoeda(valorIRPJ);
+            document.getElementById("efetIRPJ").textContent = formatarPercentual(receitaMensal > 0 ? valorIRPJ / receitaMensal : 0);
+            
+            document.getElementById("baseIRPJAd").textContent = formatarMoeda(baseIRPJAd);
+            document.getElementById("valorIRPJAd").textContent = formatarMoeda(valorIRPJAd);
+            document.getElementById("efetIRPJAd").textContent = formatarPercentual(receitaMensal > 0 ? valorIRPJAd / receitaMensal : 0);
+            
+            document.getElementById("baseCSLL").textContent = formatarMoeda(presuncaoIRPJ);
+            document.getElementById("valorCSLL").textContent = formatarMoeda(valorCSLL);
+            document.getElementById("efetCSLL").textContent = formatarPercentual(receitaMensal > 0 ? valorCSLL / receitaMensal : 0);
+            
+            document.getElementById("baseIBSCBS").textContent = formatarMoeda(totalIBS);
+            document.getElementById("valorIBSCBS").textContent = formatarMoeda(totalIBS);
+            
+            document.getElementById("totalTributo").textContent = formatarMoeda(totalTributosComIBS);
+            document.getElementById("efetTotal").textContent = formatarPercentual(aliquotaEfetiva);
+            
+            const totalValor = receitaMensal;
+            const totalIRPJ = imoveis.reduce((sum, im) => sum + (im.irpj || 0), 0);
+            const totalIRPJAd = imoveis.reduce((sum, im) => sum + (im.irpjAd || 0), 0);
+            const totalCSLL = imoveis.reduce((sum, im) => sum + (im.csll || 0), 0);
+            const totalLiquido = imoveis.reduce((sum, im) => sum + (im.valor - (im.ibscbs + im.irpj + im.irpjAd + im.csll) || 0), 0);
+            
+            document.getElementById("totalValor").textContent = formatarMoeda(totalValor);
+            document.getElementById("totalIBS").textContent = formatarMoeda(totalIBS);
+            document.getElementById("totalIRPJ").textContent = formatarMoeda(totalIRPJ);
+            document.getElementById("totalIRPJAd").textContent = formatarMoeda(totalIRPJAd);
+            document.getElementById("totalCSLL").textContent = formatarMoeda(totalCSLL);
+            document.getElementById("totalLiquido").textContent = formatarMoeda(totalLiquido);
+            
+            document.getElementById("receitaBrutaAnual").textContent = formatarMoeda(receitaMensal * 12);
+            document.getElementById("totalTributosAnual").textContent = formatarMoeda(totalTributosComIBS * 12);
+            document.getElementById("valorLiquidoAnual").textContent = formatarMoeda(totalLiquido * 12);
+            document.getElementById("cargaTributaria").textContent = formatarPercentual(aliquotaEfetiva);
+        }
+        
+        function abrirAba(evt, abaNome) {
+            const tabContents = document.querySelectorAll(".tab-content");
+            tabContents.forEach(tab => tab.classList.remove("active"));
+            
+            const tabButtons = document.querySelectorAll(".tab-button");
+            tabButtons.forEach(btn => btn.classList.remove("active"));
+            
+            document.getElementById(abaNome).classList.add("active");
+            evt.target.classList.add("active");
+        }
+        
+        function ordenarTabela(th, coluna) {
+            const thead = th.parentElement;
+            thead.querySelectorAll("th").forEach(h => {
+                h.classList.remove("sort-asc", "sort-desc");
+            });
+            
+            const asc = sortConfig.coluna === coluna && sortConfig.asc ? false : true;
+            sortConfig = { coluna, asc };
+            th.classList.add(asc ? "sort-asc" : "sort-desc");
+            
+            imoveis.sort((a, b) => {
+                let valorA, valorB;
+                if (coluna === "tipo") {
+                    valorA = a.tipo.toUpperCase();
+                    valorB = b.tipo.toUpperCase();
+                    return asc ? valorA.localeCompare(valorB) : valorB.localeCompare(valorA);
+                } else if (coluna === "valor") {
+                    valorA = a.valor;
+                    valorB = b.valor;
+                } else if (coluna === "liquido") {
+                    valorA = a.valor - (a.ibscbs + a.irpj + a.irpjAd + a.csll);
+                    valorB = b.valor - (b.ibscbs + b.irpj + b.irpjAd + b.csll);
+                }
+                return asc ? valorA - valorB : valorB - valorA;
+            });
+            
+            calcular();
+            atualizarDisplay();
+            renderizarTabela();
+        }
+        
+        inicializarTabela();
+    </script>
+</body>
+</html>
